@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主数据管理系统 (MDM)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: white;
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(79, 70, 229, 0.3);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header .user-info .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* 主容器 */
+        .container {
+            display: flex;
+            margin-top: 60px;
+            min-height: calc(100vh - 60px);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 240px;
+            background-color: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            padding: 20px 0;
+            position: fixed;
+            top: 60px;
+            bottom: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .menu-item:hover {
+            background-color: #f0f9ff;
+        }
+
+        .sidebar .menu-item.active {
+            background-color: #eef2ff;
+            border-left-color: #4f46e5;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+
+        .sidebar .menu-item .icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            padding: 24px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .page-header .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .card-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #4338ca;
+        }
+
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+
+        .btn-success {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .btn-warning {
+            background-color: #f59e0b;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d97706;
+        }
+
+        /* 表格样式 */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th, table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        table th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        table tr:hover {
+            background-color: #f8fafc;
+        }
+
+        table td {
+            font-size: 14px;
+        }
+
+        /* 状态标签 */
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status.active {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status.inactive {
+            background-color: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .status.pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status.running {
+            background-color: #dbeafe;
+            color: #1e3a8a;
+        }
+
+        .status.failed {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status.draft {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .status.approved {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status.rejected {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 16px 24px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-card .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-card .stat-info h4 {
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .stat-info .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .stat-card.blue .stat-icon {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .stat-card.green .stat-icon {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .stat-card.orange .stat-icon {
+            background-color: #fed7aa;
+            color: #9a3412;
+        }
+
+        .stat-card.purple .stat-icon {
+            background-color: #e9d5ff;
+            color: #7c3aed;
+        }
+
+        /* 标签页 */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            color: #4f46e5;
+        }
+
+        .tab.active {
+            color: #4f46e5;
+            border-bottom-color: #4f46e5;
+        }
+
+        /* 搜索框 */
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        /* 权限矩阵 */
+        .permission-matrix {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .permission-matrix th,
+        .permission-matrix td {
+            text-align: center;
+            padding: 12px 8px;
+        }
+
+        .permission-matrix th:first-child,
+        .permission-matrix td:first-child {
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .permission-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* 隐藏所有页面内容，除了第一个 */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        /* 数据模型详情 */
+        .model-details {
+            margin-top: 20px;
+        }
+
+        .model-attributes {
+            margin-top: 16px;
+        }
+
+        /* 同步日志 */
+        .sync-log {
+            background-color: #f8fafc;
+            border-radius: 6px;
+            padding: 16px;
+            margin-top: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .sync-log .log-entry {
+            margin-bottom: 8px;
+            padding: 4px 0;
+        }
+
+        .sync-log .log-time {
+            color: #6b7280;
+        }
+
+        .sync-log .log-info {
+            color: #3b82f6;
+        }
+
+        .sync-log .log-success {
+            color: #10b981;
+        }
+
+        .sync-log .log-error {
+            color: #ef4444;
+        }
+
+        .sync-log .log-warning {
+            color: #f59e0b;
+        }
+
+        /* 时间线 */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e5e7eb;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 6px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #4f46e5;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #4f46e5;
+        }
+
+        .timeline-item .timeline-date {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .timeline-item .timeline-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .timeline-item .timeline-desc {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        /* 数据版本 */
+        .version-badge {
+            display: inline-block;
+            background-color: #eef2ff;
+            color: #4f46e5;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* 进度条 */
+        .progress-bar {
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar .progress {
+            height: 100%;
+            background-color: #4f46e5;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-bar .progress.danger {
+            background-color: #ef4444;
+        }
+
+        .progress-bar .progress.success {
+            background-color: #10b981;
+        }
+
+        .progress-bar .progress.warning {
+            background-color: #f59e0b;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6b7280;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h4 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main-content {
+                margin-left: 200px;
+                padding: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .page-header .actions {
+                width: 100%;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <h1>主数据管理系统</h1>
+        <div class="user-info">
+            <span>管理员</span>
+            <div class="avatar">A</div>
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="menu-item active" data-target="dashboard">
+                <div class="icon">📊</div>
+                <span>数据概览</span>
+            </div>
+            <div class="menu-item" data-target="model-management">
+                <div class="icon">📁</div>
+                <span>数据模型管理</span>
+            </div>
+            <div class="menu-item" data-target="data-sync">
+                <div class="icon">🔄</div>
+                <span>数据集成与同步</span>
+            </div>
+            <div class="menu-item" data-target="data-lifecycle">
+                <div class="icon">⏳</div>
+                <span>数据生命周期管理</span>
+            </div>
+            <div class="menu-item" data-target="user-permission">
+                <div class="icon">👥</div>
+                <span>用户权限管理</span>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <!-- 数据概览页面 -->
+            <div id="dashboard" class="page-content active">
+                <div class="page-header">
+                    <h2>数据概览</h2>
+                    <div class="actions">
+                        <button class="btn btn-primary" onclick="refreshDashboard()">
+                            🔄 刷新数据
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 统计卡片 -->
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-icon">📁</div>
+                        <div class="stat-info">
+                            <h4>数据模型</h4>
+                            <div class="stat-value" id="stat-models">6</div>
+                        </div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon">🔄</div>
+                        <div class="stat-info">
+                            <h4>同步任务</h4>
+                            <div class="stat-value" id="stat-syncs">4</div>
+                        </div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-info">
+                            <h4>数据实例</h4>
+                            <div class="stat-value" id="stat-instances">15</div>
+                        </div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h4>系统用户</h4>
+                            <div class="stat-value" id="stat-users">8</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 最近活动 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>最近活动</h3>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-date">2026-04-19 10:30</div>
+                            <div class="timeline-title">数据同步任务完成</div>
+                            <div class="timeline-desc">客户数据从ERP系统同步完成，共处理 120 条记录</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">2026-04-19 09:15</div>
+                            <div class="timeline-title">数据版本发布</div>
+                            <div class="timeline-desc">产品模型 v2.1 已发布并生效</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">2026-04-18 16:45</div>
+                            <div class="timeline-title">新用户权限配置</div>
+                            <div class="timeline-desc">为新用户张三配置了数据查看权限</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-date">2026-04-18 14:20</div>
+                            <div class="timeline-title">数据模型更新</div>
+                            <div class="timeline-desc">员工模型新增字段：部门编码、入职日期</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 同步状态 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>同步任务状态</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>任务名称</th>
+                                <th>数据源</th>
+                                <th>目标系统</th>
+                                <th>最后执行</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>客户数据同步</td>
+                                <td>ERP系统</td>
+                                <td>CRM系统</td>
+                                <td>2026-04-19 10:30</td>
+                                <td><span class="status success">成功</span></td>
+                            </tr>
+                            <tr>
+                                <td>产品数据同步</td>
+                                <td>PLM系统</td>
+                                <td>电商平台</td>
+                                <td>2026-04-19 08:15</td>
+                                <td><span class="status running">运行中</span></td>
+                            </tr>
+                            <tr>
+                                <td>员工数据同步</td>
+                                <td>HR系统</td>
+                                <td>OA系统</td>
+                                <td>2026-04-18 18:00</td>
+                                <td><span class="status failed">失败</span></td>
+                            </tr>
+                            <tr>
+                                <td>供应商数据同步</td>
+                                <td>SCM系统</td>
+                                <td>财务系统</td>
+                                <td>2026-04-17 12:00</td>
+                                <td><span class="status pending">待执行</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 数据模型管理页面 -->
+            <div id="model-management" class="page-content">
+                <div class="page-header">
+                    <h2>数据模型管理</h2>
+                    <div class="actions">
+                        <button class="btn btn-primary" onclick="openModelModal()">
+                            ➕ 新建模型
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 搜索和筛选 -->
+                <div class="search-box">
+                    <input type="text" id="model-search" placeholder="搜索模型名称..." onkeyup="filterModels()">
+                    <select id="model-status-filter" onchange="filterModels()">
+                        <option value="">所有状态</option>
+                        <option value="active">启用</option>
+                        <option value="inactive">禁用</option>
+                    </select>
+                </div>
+
+                <!-- 模型列表 -->
+                <div class="card">
+                    <table id="model-table">
+                        <thead>
+                            <tr>
+                                <th>模型名称</th>
+                                <th>模型编码</th>
+                                <th>描述</th>
+                                <th>字段数量</th>
+                                <th>版本</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr data-model-id="1" data-model-name="客户">
+                                <td>客户</td>
+                                <td>Customer</td>
+                                <td>企业客户主数据模型</td>
+                                <td>12</td>
+                                <td><span class="version-badge">v2.0</span></td>
+                                <td><span class="status active">启用</span></td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="viewModel(1)">查看</button>
+                                    <button class="btn btn-warning" onclick="editModel(1)">编辑</button>
+                                </td>
+                            </tr>
+                            <tr data-model-id="2" data-model-name="产品">
+                                <td>产品</td>
+                                <td>Product</td>
+                                <td>产品主数据模型</td>
+                                <td>18</td>
+                                <td><span class="version-badge">v2.1</span></td>
+                                <td><span class="status active">启用</span></td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="viewModel(2)">查看</button>
+                                    <button class="btn btn-warning" onclick="editModel(2)">编辑</button>
+                                </td>
+                            </tr>
+                            <tr data-model-id="3" data-model-name="员工">
+                                <td>员工</td>
+                                <td>Employee</td>
+                                <td>员工主数据模型</td>
+                                <td>15</td>
+                                <td><span class="version-badge">v1.5</span></td>
+                                <td><span class="status active">启用</span></td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="viewModel(3)">查看</button>
+                                    <button class="btn btn-warning" onclick="editModel(3)">编辑</button>
+                                </td>
+                            </tr>
+                            <tr data-model-id="4" data-model-name="供应商">
+                                <td>供应商</td>
+                                <td>Supplier</td>
+                                <td>供应商主数据模型</td>
+                                <td>10</td>
+                                <td><span class="version-badge">v1.2</span></td>
+                                <td><span class="status active">启用</span></td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="viewModel(4)">查看</button>
+                                    <button class="btn btn-warning" onclick="editModel(4)">编辑</button>
+                                </td>
+                            </tr>
+                            <tr data-model-id="5" data-model-name="组织机构">
+                                <td>组织机构</td>
+                                <td>Organization</td>
+                                <td>企业组织机构模型</td>
+                                <td>8</td>
+                                <td><span class="version-badge">v1.0</span></td>
+                                <td><span class="status inactive">禁用</span></td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="viewModel(5)">查看</button>
+                                    <button class="btn btn-warning" onclick="editModel(5)">编辑</button>
+                                </td>
+                            </tr>
+                            <tr data-model-id="6" data-model-name="物料">
+                                <td>物料</td>
+                                <td>Material</td>
+                                <td>物料主数据模型</td>
+                                <td>22</td>
+                                <td><span class="version-badge">v3.0</span></td>
+                                <td><span class="status active">启用</span></td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="viewModel(6)">查看</button>
+                                    <button class="btn btn-warning" onclick="editModel(6)">编辑</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 数据集成与同步页面 -->
+            <div id="data-sync" class="page-content">
+                <div class="page-header">
+                    <h2>数据集成与同步</h2>
+                    <div class="actions">
+                        <button class="btn btn-primary" onclick="openSyncModal()">
+                            ➕ 新建同步任务
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 同步任务列表 -->
+                <div class="card">
+                    <table id="sync-table">
+                        <thead>
+                            <tr>
+                                <th>任务名称</th>
+                                <th>数据模型</th>
+                                <th>源系统</th>
+                                <th>目标系统</th>
+                                <th>同步方式</th>
+                                <th>调度频率</th>
+                                <th>最后执行</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr data-sync-id="1">
+                                <td>客户数据同步</td>
+                                <td>客户</td>
+                                <td>ERP系统</td>
+                                <td>CRM系统</td>
+                                <td>增量同步</td>
+                                <td>每小时</td>
+                                <td>2026-04-19 10:30</td>
+                                <td><span class="status success">成功</span></td>
+                                <td>
+                                    <button class="btn btn-success" onclick="runSync(1)">执行</button>
+                                    <button class="btn btn-secondary" onclick="viewSyncLog(1)">日志</button>
+                                    <button class="btn btn-warning" onclick="editSync(1)">编辑</button>
+                                </td>
+                            </tr>
+                            <tr data-sync-id="2">
+                                <td>产品数据同步</td>
+                                <td>产品</td>
+                                <td>PLM系统</td>
+                                <td>电商平台</td>
+                                <td>全量同步</td>
+                                <td>每天</td>
+                                <td>2026-04-19 08:15</td>
+                                <td><span class="status running">运行中</span></td>
+                                <td>
+                                    <button class="btn btn-danger" onclick="stopSync(2)">停止</button>
+                                    <button class="btn btn-secondary" onclick="viewSyncLog(2)">日志</button>
+                                </td>
+                            </tr>
+                            <tr data-sync-id="3">
+                                <td>员工数据同步</td>
+                                <td>员工</td>
+                                <td>HR系统</td>
+                                <td>OA系统</td>
+                                <td>增量同步</td>
+                                <td>每天</td>
+                                <td>2026-04-18 18:00</td>
+                                <td><span class="status failed">失败</span></td>
+                                <td>
+                                    <button class="btn btn-success" onclick="runSync(3)">重试</button>
+                                    <button class="btn btn-secondary" onclick="viewSyncLog(3)">日志</button>
+                                    <button class="btn btn-warning" onclick="editSync(3)">编辑</button>
+                                </td>
+                            </tr>
+                            <tr data-sync-id="4">
+                                <td>供应商数据同步</td>
+                                <td>供应商</td>
+                                <td>SCM系统</td>
+                                <td>财务系统</td>
+                                <td>增量同步</td>
+                                <td>每周</td>
+                                <td>2026-04-17 12:00</td>
+                                <td><span class="status pending">待执行</span></td>
+                                <td>
+                                    <button class="btn btn-success" onclick="runSync(4)">执行</button>
+                                    <button class="btn btn-secondary" onclick="viewSyncLog(4)">日志</button>
+                                    <button class="btn btn-warning" onclick="editSync(4)">编辑</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 同步日志卡片 -->
+                <div class="card" id="sync-log-card" style="display: none;">
+                    <div class="card-header">
+                        <h3 id="sync-log-title">同步日志</h3>
+                        <button class="btn btn-secondary" onclick="closeSyncLog()">关闭</button>
+                    </div>
+                    <div class="sync-log" id="sync-log-content">
+                        <div class="log-entry">
+                            <span class="log-time">[10:30:01]</span>
+                            <span class="log-info">开始执行同步任务: 客户数据同步</span>
+                        </div>
+                        <div class="log-entry">
+                            <span class="log-time">[10:30:02]</span>
+                            <span class="log-info">连接源系统: ERP系统</span>
+                        </div>
+                        <div class="log-entry">
+                            <span class="log-time">[10:30:03]</span>
+                            <span class="log-info">查询增量数据...</span>
+                        </div>
+                        <div class="log-entry">
+                            <span class="log-time">[10:30:05]</span>
+                            <span class="log-info">发现新增数据: 50 条</span>
+                        </div>
+                        <div class="log-entry">
+                            <span class="log-time">[10:30:05]</span>
+                            <span class="log-info">发现更新数据: 70 条</span>
+                        </div>
+                        <div class="log-entry">
+                            <span class="log-time">[10:30:06]</span>
+                            <span class="log-info">开始数据转换...</span>
+                        </div>
+                        <div class="log-entry">
+                            <span class="log-time">[10:30:15]</span>
+                            <span class="log-info">数据转换完成，准备写入目标系统</span>
+                        </div>
+                        <div class="log-entry">
+                            <span class="log-time">[10:30:16]</span>
+                            <span class="log-info">连接目标系统: CRM系统</span>
+                        </div>
+                        <div class="log-entry">
+                            <span class="log-time">[10:30:20]</span>
+                            <span class="log-info">写入数据: 120 条</span>
+                        </div>
+                        <div class="log-entry">
+                            <span class="log-time">[10:30:30]</span>
+                            <span class="log-success">同步任务完成，共处理 120 条记录</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 数据生命周期管理页面 -->
+            <div id="data-lifecycle" class="page-content">
+                <div class="page-header">
+                    <h2>数据生命周期管理</h2>
+                    <div class="actions">
+                        <button class="btn btn-primary" onclick="openDataModal()">
+                            ➕ 新建数据实例
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 标签页 -->
+                <div class="tabs">
+                    <div class="tab active" onclick="switchLifecycleTab('all')">全部数据</div>
+                    <div class="tab" onclick="switchLifecycleTab('draft')">草稿</div>
+                    <div class="tab" onclick="switchLifecycleTab('approved')">已发布</div>
+                    <div class="tab" onclick="switchLifecycleTab('archived')">已归档</div>
+                </div>
+
+                <!-- 数据实例列表 -->
+                <div class="card">
+                    <table id="lifecycle-table">
+                        <thead>
+                            <tr>
+                                <th>数据名称</th>
+                                <th>所属模型</th>
+                                <th>当前版本</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>最后修改</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr data-lifecycle-id="1" data-status="approved">
+                                <td>华为技术有限公司</td>
+                                <td>客户</td>
+                                <td><span class="version-badge">v3.2</span></td>
+                                <td><span class="status approved">已发布</span></td>
+                                <td>2026-03-15</td>
+                                <td>2026-04-18</td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="viewData(1)">查看</button>
+                                    <button class="btn btn-warning" onclick="editData(1)">编辑</button>
+                                    <button class="btn btn-primary" onclick="viewDataVersions(1)">版本</button>
+                                </td>
+                            </tr>
+                            <tr data-lifecycle-id="2" data-status="draft">
+                                <td>新产品规格书</td>
+                                <td>产品</td>
+                                <td><span class="version-badge">v1.0</span></td>
+                                <td><span class="status draft">草稿</span></td>
+                                <td>2026-04-15</td>
+                                <td>2026-04-19</td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="viewData(2)">查看</button>
+                                    <button class="btn btn-warning" onclick="editData(2)">编辑</button>
+                                    <button class="btn btn-success" onclick="submitApproval(2)">提交审批</button>
+                                </td>
+                            </tr>
+                            <tr data-lifecycle-id="3" data-status="approved">
+                                <td>张三 - 研发部</td>
+                                <td>员工</td>
+                                <td><span class="version-badge">v2.1</span></td>
+                                <td><span class="status approved">已发布</span></td>
+                                <td>2026-02-20</td>
+                                <td>2026-04-10</td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="viewData(3)">查看</button>
+                                    <button class="btn btn-warning" onclick="editData(3)">编辑</button>
+                                    <button class="btn btn-primary" onclick="viewDataVersions(3)">版本</button>
+                                </td>
+                            </tr>
+                            <tr data-lifecycle-id="4" data-status="rejected">
+                                <td>供应商A变更申请</td>
+                                <td>供应商</td>
+                                <td><span class="version-badge">v1.5</span></td>
+                                <td><span class="status rejected">已拒绝</span></td>
+                                <td>2026-04-01</td>
+                                <td>2026-04-15</td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="viewData(4)">查看</button>
+                                    <button class="btn btn-warning" onclick="editData(4)">编辑</button>
+                                </td>
+                            </tr>
+                            <tr data-lifecycle-id="5" data-status="archived">
+                                <td>旧产品型号X100</td>
+                                <td>产品</td>
+                                <td><span class="version-badge">v5.0</span></td>
+                                <td><span class="status inactive">已归档</span></td>
+                                <td>2025-11-10</td>
+                                <td>2026-03-01</td>
+                                <td>
+                                    <button class="btn btn-secondary" onclick="viewData(5)">查看</button>
+                                    <button class="btn btn-primary" onclick="viewDataVersions(5)">版本</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 用户权限管理页面 -->
+            <div id="user-permission" class="page-content">
+                <div class="page-header">
+                    <h2>用户权限管理</h2>
+                    <div class="actions">
+                        <button class="btn btn-primary" onclick="openUserModal()">
+                            ➕ 新建用户
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 标签页 -->
+                <div class="tabs">
+                    <div class="tab active" onclick="switchPermissionTab('users')">用户管理</div>
+                    <div class="tab" onclick="switchPermissionTab('roles')">角色管理</div>
+                    <div class="tab" onclick="switchPermissionTab('permissions')">权限配置</div>
+                </div>
+
+                <!-- 用户管理内容 -->
+                <div id="users-content" class="permission-tab-content">
+                    <div class="search-box">
+                        <input type="text" id="user-search" placeholder="搜索用户名或姓名..." onkeyup="filterUsers()">
+                        <select id="user-role-filter" onchange="filterUsers()">
+                            <option value="">所有角色</option>
+                            <option value="admin">系统管理员</option>
+                            <option value="manager">数据管理员</option>
+                            <option value="viewer">普通用户</option>
+                        </select>
+                    </div>
+
+                    <div class="card">
+                        <table id="user-table">
+                            <thead>
+                                <tr>
+                                    <th>用户名</th>
+                                    <th>姓名</th>
+                                    <th>角色</th>
+                                    <th>邮箱</th>
+                                    <th>部门</th>
+                                    <th>状态</th>
+                                    <th>最后登录</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr data-user-id="1" data-role="admin">
+                                    <td>admin</td>
+                                    <td>系统管理员</td>
+                                    <td><span class="status active">系统管理员</span></td>
+                                    <td>admin@company.com</td>
+                                    <td>信息技术部</td>
+                                    <td><span class="status active">启用</span></td>
+                                    <td>2026-04-19 08:30</td>
+                                    <td>
+                                        <button class="btn btn-warning" onclick="editUser(1)">编辑</button>
+                                        <button class="btn btn-primary" onclick="viewUserPermissions(1)">权限</button>
+                                    </td>
+                                </tr>
+                                <tr data-user-id="2" data-role="manager">
+                                    <td>zhangsan</td>
+                                    <td>张三</td>
+                                    <td><span class="status pending">数据管理员</span></td>
+                                    <td>zhangsan@company.com</td>
+                                    <td>数据管理部</td>
+                                    <td><span class="status active">启用</span></td>
+                                    <td>2026-04-18 16:45</td>
+                                    <td>
+                                        <button class="btn btn-warning" onclick="editUser(2)">编辑</button>
+                                        <button class="btn btn-primary" onclick="viewUserPermissions(2)">权限</button>
+                                    </td>
+                                </tr>
+                                <tr data-user-id="3" data-role="viewer">
+                                    <td>lisi</td>
+                                    <td>李四</td>
+                                    <td><span class="status inactive">普通用户</span></td>
+                                    <td>lisi@company.com</td>
+                                    <td>销售部</td>
+                                    <td><span class="status active">启用</span></td>
+                                    <td>2026-04-17 10:20</td>
+                                    <td>
+                                        <button class="btn btn-warning" onclick="editUser(3)">编辑</button>
+                                        <button class="btn btn-primary" onclick="viewUserPermissions(3)">权限</button>
+                                    </td>
+                                </tr>
+                                <tr data-user-id="4" data-role="manager">
+                                    <td>wangwu</td>
+                                    <td>王五</td>
+                                    <td><span class="status pending">数据管理员</span></td>
+                                    <td>wangwu@company.com</td>
+                                    <td>财务部</td>
+                                    <td><span class="status inactive">禁用</span></td>
+                                    <td>2026-03-20 14:10</td>
+                                    <td>
+                                        <button class="btn btn-success" onclick="enableUser(4)">启用</button>
+                                        <button class="btn btn-warning" onclick="editUser(4)">编辑</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 角色管理内容 -->
+                <div id="roles-content" class="permission-tab-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>系统角色</h3>
+                            <button class="btn btn-primary" onclick="openRoleModal()">
+                                ➕ 新建角色
+                            </button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>角色名称</th>
+                                    <th>角色编码</th>
+                                    <th>描述</th>
+                                    <th>用户数量</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>系统管理员</td>
+                                    <td>admin</td>
+                                    <td>拥有系统全部权限</td>
+                                    <td>1</td>
+                                    <td><span class="status active">启用</span></td>
+                                    <td>
+                                        <button class="btn btn-primary" onclick="viewRolePermissions('admin')">权限配置</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>数据管理员</td>
+                                    <td>manager</td>
+                                    <td>负责数据的维护和审批</td>
+                                    <td>2</td>
+                                    <td><span class="status active">启用</span></td>
+                                    <td>
+                                        <button class="btn btn-primary" onclick="viewRolePermissions('manager')">权限配置</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>普通用户</td>
+                                    <td>viewer</td>
+                                    <td>仅有数据查看权限</td>
+                                    <td>5</td>
+                                    <td><span class="status active">启用</span></td>
+                                    <td>
+                                        <button class="btn btn-primary" onclick="viewRolePermissions('viewer')">权限配置</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 权限配置内容 -->
+                <div id="permissions-content" class="permission-tab-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>权限矩阵 - 系统管理员</h3>
+                        </div>
+                        <div class="permission-matrix">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>功能模块</th>
+                                        <th>查看</th>
+                                        <th>创建</th>
+                                        <th>编辑</th>
+                                        <th>删除</th>
+                                        <th>审批</th>
+                                        <th>导出</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>数据模型管理</td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                    </tr>
+                                    <tr>
+                                        <td>数据集成与同步</td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td>-</td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                    </tr>
+                                    <tr>
+                                        <td>数据生命周期管理</td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                    </tr>
+                                    <tr>
+                                        <td>用户权限管理</td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                        <td>-</td>
+                                        <td><input type="checkbox" class="permission-checkbox" checked disabled></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框容器 -->
+    <!-- 数据模型模态框 -->
+    <div id="model-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="model-modal-title">新建数据模型</h3>
+                <button class="modal-close" onclick="closeModal('model-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>模型名称 *</label>
+                    <input type="text" id="model-name" placeholder="请输入模型名称">
+                </div>
+                <div class="form-group">
+                    <label>模型编码 *</label>
+                    <input type="text" id="model-code" placeholder="请输入模型编码（英文）">
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="model-description" rows="3" placeholder="请输入模型描述"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="model-status">
+                        <option value="active">启用</option>
+                        <option value="inactive">禁用</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('model-modal')">取消</button>
+                <button class="btn btn-primary" onclick="saveModel()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 同步任务模态框 -->
+    <div id="sync-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="sync-modal-title">新建同步任务</h3>
+                <button class="modal-close" onclick="closeModal('sync-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>任务名称 *</label>
+                    <input type="text" id="sync-name" placeholder="请输入同步任务名称">
+                </div>
+                <div class="form-group">
+                    <label>数据模型 *</label>
+                    <select id="sync-model">
+                        <option value="">请选择数据模型</option>
+                        <option value="1">客户</option>
+                        <option value="2">产品</option>
+                        <option value="3">员工</option>
+                        <option value="4">供应商</option>
+                        <option value="5">组织机构</option>
+                        <option value="6">物料</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>源系统 *</label>
+                    <select id="sync-source">
+                        <option value="">请选择源系统</option>
+                        <option value="ERP">ERP系统</option>
+                        <option value="PLM">PLM系统</option>
+                        <option value="HR">HR系统</option>
+                        <option value="SCM">SCM系统</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>目标系统 *</label>
+                    <select id="sync-target">
+                        <option value="">请选择目标系统</option>
+                        <option value="CRM">CRM系统</option>
+                        <option value="电商平台">电商平台</option>
+                        <option value="OA">OA系统</option>
+                        <option value="财务系统">财务系统</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>同步方式 *</label>
+                    <select id="sync-type">
+                        <option value="incremental">增量同步</option>
+                        <option value="full">全量同步</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>调度频率 *</label>
+                    <select id="sync-schedule">
+                        <option value="hourly">每小时</option>
+                        <option value="daily">每天</option>
+                        <option value="weekly">每周</option>
+                        <option value="manual">手动执行</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('sync-modal')">取消</button>
+                <button class="btn btn-primary" onclick="saveSync()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数据实例模态框 -->
+    <div id="data-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="data-modal-title">新建数据实例</h3>
+                <button class="modal-close" onclick="closeModal('data-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>数据名称 *</label>
+                    <input type="text" id="data-name" placeholder="请输入数据名称">
+                </div>
+                <div class="form-group">
+                    <label>所属模型 *</label>
+                    <select id="data-model">
+                        <option value="">请选择数据模型</option>
+                        <option value="1">客户</option>
+                        <option value="2">产品</option>
+                        <option value="3">员工</option>
+                        <option value="4">供应商</option>
+                        <option value="5">组织机构</option>
+                        <option value="6">物料</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="data-description" rows="3" placeholder="请输入数据描述"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('data-modal')">取消</button>
+                <button class="btn btn-primary" onclick="saveData()">保存为草稿</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户模态框 -->
+    <div id="user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="user-modal-title">新建用户</h3>
+                <button class="modal-close" onclick="closeModal('user-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>用户名 *</label>
+                    <input type="text" id="user-username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>姓名 *</label>
+                    <input type="text" id="user-realname" placeholder="请输入姓名">
+                </div>
+                <div class="form-group">
+                    <label>角色 *</label>
+                    <select id="user-role">
+                        <option value="">请选择角色</option>
+                        <option value="admin">系统管理员</option>
+                        <option value="manager">数据管理员</option>
+                        <option value="viewer">普通用户</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>邮箱 *</label>
+                    <input type="email" id="user-email" placeholder="请输入邮箱">
+                </div>
+                <div class="form-group">
+                    <label>部门</label>
+                    <input type="text" id="user-department" placeholder="请输入部门">
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="user-status">
+                        <option value="active">启用</option>
+                        <option value="inactive">禁用</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('user-modal')">取消</button>
+                <button class="btn btn-primary" onclick="saveUser()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="toast" style="position: fixed; top: 20px; right: 20px; padding: 12px 24px; border-radius: 6px; color: white; font-weight: 500; z-index: 3000; display: none; transform: translateX(100%); transition: transform 0.3s ease;">
+    </div>
+
+    <script>
+        // ==================== 全局变量 ====================
+        let currentEditModelId = null;
+        let currentEditSyncId = null;
+        let currentEditDataId = null;
+        let currentEditUserId = null;
+
+        // ==================== 导航功能 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // 侧边栏菜单点击事件
+            document.querySelectorAll('.menu-item').forEach(function(item) {
+                item.addEventListener('click', function() {
+                    // 移除所有激活状态
+                    document.querySelectorAll('.menu-item').forEach(function(i) {
+                        i.classList.remove('active');
+                    });
+                    // 添加当前激活状态
+                    this.classList.add('active');
+                    
+                    // 切换页面内容
+                    const target = this.getAttribute('data-target');
+                    document.querySelectorAll('.page-content').forEach(function(page) {
+                        page.classList.remove('active');
+                    });
+                    const targetPage = document.getElementById(target);
+                    if (targetPage) {
+                        targetPage.classList.add('active');
+                    }
+                });
+            });
+        });
+
+        // ==================== 数据概览功能 ====================
+        function refreshDashboard() {
+            showToast('数据已刷新', 'success');
+        }
+
+        // ==================== 数据模型管理功能 ====================
+        function openModelModal() {
+            currentEditModelId = null;
+            document.getElementById('model-modal-title').textContent = '新建数据模型';
+            document.getElementById('model-name').value = '';
+            document.getElementById('model-code').value = '';
+            document.getElementById('model-description').value = '';
+            document.getElementById('model-status').value = 'active';
+            openModal('model-modal');
+        }
+
+        function editModel(id) {
+            currentEditModelId = id;
+            document.getElementById('model-modal-title').textContent = '编辑数据模型';
+            
+            const row = document.querySelector(`tr[data-model-id="${id}"]`);
+            if (row) {
+                const cells = row.querySelectorAll('td');
+                document.getElementById('model-name').value = cells[0].textContent;
+                document.getElementById('model-code').value = cells[1].textContent;
+                document.getElementById('model-description').value = cells[2].textContent;
+                
+                const statusCell = cells[5];
+                const statusSpan = statusCell.querySelector('.status');
+                if (statusSpan && statusSpan.classList.contains('active')) {
+                    document.getElementById('model-status').value = 'active';
+                } else {
+                    document.getElementById('model-status').value = 'inactive';
+                }
+            }
+            
+            openModal('model-modal');
+        }
+
+        function viewModel(id) {
+            const row = document.querySelector(`tr[data-model-id="${id}"]`);
+            if (row) {
+                const name = row.querySelectorAll('td')[0].textContent;
+                showToast(`查看模型: ${name}`, 'info');
+            }
+        }
+
+        function saveModel() {
+            const name = document.getElementById('model-name').value.trim();
+            const code = document.getElementById('model-code').value.trim();
+            
+            if (!name || !code) {
+                showToast('请填写必填项', 'error');
+                return;
+            }
+            
+            if (currentEditModelId) {
+                const row = document.querySelector(`tr[data-model-id="${currentEditModelId}"]`);
+                if (row) {
+                    const cells = row.querySelectorAll('td');
+                    cells[0].textContent = name;
+                    cells[1].textContent = code;
+                    cells[2].textContent = document.getElementById('model-description').value;
+                    
+                    const status = document.getElementById('model-status').value;
+                    const statusSpan = cells[5].querySelector('.status');
+                    if (status === 'active') {
+                        statusSpan.textContent = '启用';
+                        statusSpan.classList.remove('inactive');
+                        statusSpan.classList.add('active');
+                    } else {
+                        statusSpan.textContent = '禁用';
+                        statusSpan.classList.remove('active');
+                        statusSpan.classList.add('inactive');
+                    }
+                }
+                showToast('模型已更新', 'success');
+            } else {
+                const tableBody = document.querySelector('#model-table tbody');
+                const newId = document.querySelectorAll('#model-table tbody tr').length + 1;
+                const status = document.getElementById('model-status').value;
+                const statusText = status === 'active' ? '启用' : '禁用';
+                const statusClass = status === 'active' ? 'active' : 'inactive';
+                
+                const newRow = document.createElement('tr');
+                newRow.setAttribute('data-model-id', newId);
+                newRow.setAttribute('data-model-name', name);
+                newRow.innerHTML = `
+                    <td>${name}</td>
+                    <td>${code}</td>
+                    <td>${document.getElementById('model-description').value}</td>
+                    <td>0</td>
+                    <td><span class="version-badge">v1.0</span></td>
+                    <td><span class="status ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="viewModel(${newId})">查看</button>
+                        <button class="btn btn-warning" onclick="editModel(${newId})">编辑</button>
+                    </td>
+                `;
+                tableBody.appendChild(newRow);
+                showToast('模型已创建', 'success');
+            }
+            
+            closeModal('model-modal');
+        }
+
+        function filterModels() {
+            const searchTerm = document.getElementById('model-search').value.toLowerCase();
+            const statusFilter = document.getElementById('model-status-filter').value;
+            
+            const rows = document.querySelectorAll('#model-table tbody tr');
+            
+            rows.forEach(function(row) {
+                const name = row.getAttribute('data-model-name').toLowerCase();
+                const statusCell = row.querySelectorAll('td')[5];
+                const statusSpan = statusCell.querySelector('.status');
+                let status = '';
+                
+                if (statusSpan) {
+                    status = statusSpan.classList.contains('active') ? 'active' : 'inactive';
+                }
+                
+                const matchesSearch = name.includes(searchTerm);
+                const matchesStatus = !statusFilter || status === statusFilter;
+                
+                if (matchesSearch && matchesStatus) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // ==================== 数据集成与同步功能 ====================
+        function openSyncModal() {
+            currentEditSyncId = null;
+            document.getElementById('sync-modal-title').textContent = '新建同步任务';
+            document.getElementById('sync-name').value = '';
+            document.getElementById('sync-model').value = '';
+            document.getElementById('sync-source').value = '';
+            document.getElementById('sync-target').value = '';
+            document.getElementById('sync-type').value = 'incremental';
+            document.getElementById('sync-schedule').value = 'hourly';
+            openModal('sync-modal');
+        }
+
+        function editSync(id) {
+            currentEditSyncId = id;
+            document.getElementById('sync-modal-title').textContent = '编辑同步任务';
+            
+            const row = document.querySelector(`tr[data-sync-id="${id}"]`);
+            if (row) {
+                const cells = row.querySelectorAll('td');
+                document.getElementById('sync-name').value = cells[0].textContent;
+            }
+            
+            openModal('sync-modal');
+        }
+
+        function saveSync() {
+            const name = document.getElementById('sync-name').value.trim();
+            const model = document.getElementById('sync-model').value;
+            const source = document.getElementById('sync-source').value;
+            const target = document.getElementById('sync-target').value;
+            
+            if (!name || !model || !source || !target) {
+                showToast('请填写必填项', 'error');
+                return;
+            }
+            
+            showToast('同步任务已保存', 'success');
+            closeModal('sync-modal');
+        }
+
+        function runSync(id) {
+            showToast('同步任务已启动', 'success');
+        }
+
+        function stopSync(id) {
+            showToast('同步任务已停止', 'warning');
+        }
+
+        function viewSyncLog(id) {
+            const row = document.querySelector(`tr[data-sync-id="${id}"]`);
+            if (row) {
+                const name = row.querySelectorAll('td')[0].textContent;
+                document.getElementById('sync-log-title').textContent = `同步日志 - ${name}`;
+                document.getElementById('sync-log-card').style.display = 'block';
+            }
+        }
+
+        function closeSyncLog() {
+            document.getElementById('sync-log-card').style.display = 'none';
+        }
+
+        // ==================== 数据生命周期管理功能 ====================
+        function switchLifecycleTab(tab) {
+            document.querySelectorAll('#data-lifecycle .tabs .tab').forEach(function(t) {
+                t.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            
+            const rows = document.querySelectorAll('#lifecycle-table tbody tr');
+            
+            rows.forEach(function(row) {
+                const status = row.getAttribute('data-status');
+                
+                if (tab === 'all') {
+                    row.style.display = '';
+                } else if (tab === status) {
+                    row.style.display = '';
+                } else if (tab === 'archived' && row.querySelectorAll('td')[3].textContent.includes('已归档')) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function openDataModal() {
+            currentEditDataId = null;
+            document.getElementById('data-modal-title').textContent = '新建数据实例';
+            document.getElementById('data-name').value = '';
+            document.getElementById('data-model').value = '';
+            document.getElementById('data-description').value = '';
+            openModal('data-modal');
+        }
+
+        function editData(id) {
+            currentEditDataId = id;
+            document.getElementById('data-modal-title').textContent = '编辑数据实例';
+            
+            const row = document.querySelector(`tr[data-lifecycle-id="${id}"]`);
+            if (row) {
+                const cells = row.querySelectorAll('td');
+                document.getElementById('data-name').value = cells[0].textContent;
+            }
+            
+            openModal('data-modal');
+        }
+
+        function saveData() {
+            const name = document.getElementById('data-name').value.trim();
+            const model = document.getElementById('data-model').value;
+            
+            if (!name || !model) {
+                showToast('请填写必填项', 'error');
+                return;
+            }
+            
+            showToast('数据实例已保存为草稿', 'success');
+            closeModal('data-modal');
+        }
+
+        function viewData(id) {
+            const row = document.querySelector(`tr[data-lifecycle-id="${id}"]`);
+            if (row) {
+                const name = row.querySelectorAll('td')[0].textContent;
+                showToast(`查看数据: ${name}`, 'info');
+            }
+        }
+
+        function viewDataVersions(id) {
+            showToast('打开版本历史记录', 'info');
+        }
+
+        function submitApproval(id) {
+            showToast('已提交审批', 'success');
+            
+            const row = document.querySelector(`tr[data-lifecycle-id="${id}"]`);
+            if (row) {
+                row.setAttribute('data-status', 'pending');
+                const statusCell = row.querySelectorAll('td')[3];
+                const statusSpan = statusCell.querySelector('.status');
+                statusSpan.textContent = '待审批';
+                statusSpan.classList.remove('draft');
+                statusSpan.classList.add('pending');
+            }
+        }
+
+        // ==================== 用户权限管理功能 ====================
+        function switchPermissionTab(tab) {
+            document.querySelectorAll('#user-permission .tabs .tab').forEach(function(t) {
+                t.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.permission-tab-content').forEach(function(content) {
+                content.style.display = 'none';
+            });
+            
+            document.getElementById(`${tab}-content`).style.display = 'block';
+        }
+
+        function openUserModal() {
+            currentEditUserId = null;
+            document.getElementById('user-modal-title').textContent = '新建用户';
+            document.getElementById('user-username').value = '';
+            document.getElementById('user-realname').value = '';
+            document.getElementById('user-role').value = '';
+            document.getElementById('user-email').value = '';
+            document.getElementById('user-department').value = '';
+            document.getElementById('user-status').value = 'active';
+            openModal('user-modal');
+        }
+
+        function editUser(id) {
+            currentEditUserId = id;
+            document.getElementById('user-modal-title').textContent = '编辑用户';
+            
+            const row = document.querySelector(`tr[data-user-id="${id}"]`);
+            if (row) {
+                const cells = row.querySelectorAll('td');
+                document.getElementById('user-username').value = cells[0].textContent;
+                document.getElementById('user-realname').value = cells[1].textContent;
+                document.getElementById('user-email').value = cells[3].textContent;
+                document.getElementById('user-department').value = cells[4].textContent;
+                
+                const statusCell = cells[5];
+                const statusSpan = statusCell.querySelector('.status');
+                if (statusSpan && statusSpan.classList.contains('active')) {
+                    document.getElementById('user-status').value = 'active';
+                } else {
+                    document.getElementById('user-status').value = 'inactive';
+                }
+            }
+            
+            openModal('user-modal');
+        }
+
+        function saveUser() {
+            const username = document.getElementById('user-username').value.trim();
+            const realname = document.getElementById('user-realname').value.trim();
+            const role = document.getElementById('user-role').value;
+            const email = document.getElementById('user-email').value.trim();
+            
+            if (!username || !realname || !role || !email) {
+                showToast('请填写必填项', 'error');
+                return;
+            }
+            
+            showToast('用户已保存', 'success');
+            closeModal('user-modal');
+        }
+
+        function enableUser(id) {
+            const row = document.querySelector(`tr[data-user-id="${id}"]`);
+            if (row) {
+                const cells = row.querySelectorAll('td');
+                const statusSpan = cells[5].querySelector('.status');
+                statusSpan.textContent = '启用';
+                statusSpan.classList.remove('inactive');
+                statusSpan.classList.add('active');
+                
+                const actionCell = cells[7];
+                actionCell.innerHTML = `
+                    <button class="btn btn-warning" onclick="editUser(${id})">编辑</button>
+                    <button class="btn btn-primary" onclick="viewUserPermissions(${id})">权限</button>
+                `;
+            }
+            
+            showToast('用户已启用', 'success');
+        }
+
+        function viewUserPermissions(id) {
+            const row = document.querySelector(`tr[data-user-id="${id}"]`);
+            if (row) {
+                const name = row.querySelectorAll('td')[1].textContent;
+                showToast(`查看 ${name} 的权限配置`, 'info');
+            }
+        }
+
+        function viewRolePermissions(role) {
+            showToast(`查看 ${role} 角色的权限配置`, 'info');
+        }
+
+        function openRoleModal() {
+            showToast('新建角色功能', 'info');
+        }
+
+        function filterUsers() {
+            const searchTerm = document.getElementById('user-search').value.toLowerCase();
+            const roleFilter = document.getElementById('user-role-filter').value;
+            
+            const rows = document.querySelectorAll('#user-table tbody tr');
+            
+            rows.forEach(function(row) {
+                const username = row.querySelectorAll('td')[0].textContent.toLowerCase();
+                const realname = row.querySelectorAll('td')[1].textContent.toLowerCase();
+                const role = row.getAttribute('data-role');
+                
+                const matchesSearch = username.includes(searchTerm) || realname.includes(searchTerm);
+                const matchesRole = !roleFilter || role === roleFilter;
+                
+                if (matchesSearch && matchesRole) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // ==================== 通用功能 ====================
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            
+            if (type === 'success') {
+                toast.style.backgroundColor = '#10b981';
+            } else if (type === 'error') {
+                toast.style.backgroundColor = '#ef4444';
+            } else if (type === 'warning') {
+                toast.style.backgroundColor = '#f59e0b';
+            } else {
+                toast.style.backgroundColor = '#4f46e5';
+            }
+            
+            toast.style.display = 'block';
+            toast.style.transform = 'translateX(0)';
+            
+            setTimeout(function() {
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(function() {
+                    toast.style.display = 'none';
+                }, 300);
+            }, 3000);
+        }
+
+        document.querySelectorAll('.modal').forEach(function(modal) {
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
